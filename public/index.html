@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Real Estate AI Command Center v2.0</title>
+  <meta name="description" content="Enterprise Real Estate AI Command Center — Lead Scoring, Listing Copywriting, Property Valuations & Market Intelligence">
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] },
+          animation: {
+            'pulse-slow': 'pulse 3s ease-in-out infinite',
+            'slide-in-right': 'slideInRight 0.4s ease-out',
+            'slide-out-right': 'slideOutRight 0.3s ease-in',
+            'fade-in': 'fadeIn 0.5s ease-out',
+            'float': 'float 6s ease-in-out infinite',
+            'glow': 'glow 2s ease-in-out infinite',
+          },
+          keyframes: {
+            slideInRight: { '0%': { transform: 'translateX(100%)', opacity: '0' }, '100%': { transform: 'translateX(0)', opacity: '1' } },
+            slideOutRight: { '0%': { transform: 'translateX(0)', opacity: '1' }, '100%': { transform: 'translateX(100%)', opacity: '0' } },
+            fadeIn: { '0%': { opacity: '0', transform: 'translateY(10px)' }, '100%': { opacity: '1', transform: 'translateY(0)' } },
+            float: { '0%, 100%': { transform: 'translateY(0px)' }, '50%': { transform: 'translateY(-10px)' } },
+            glow: { '0%, 100%': { boxShadow: '0 0 20px rgba(16,185,129,0.15)' }, '50%': { boxShadow: '0 0 40px rgba(16,185,129,0.3)' } },
+          }
+        }
+      }
+    }
+  </script>
+
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+
+  <style>
+    * { scrollbar-width: thin; scrollbar-color: rgba(255,255,255,0.1) transparent; }
+    *::-webkit-scrollbar { width: 6px; }
+    *::-webkit-scrollbar-track { background: transparent; }
+    *::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.1); border-radius: 3px; }
+
+    body { font-family: 'Inter', system-ui, sans-serif; }
+
+    .glass { background: rgba(255,255,255,0.03); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); border: 1px solid rgba(255,255,255,0.06); }
+    .glass-strong { background: rgba(255,255,255,0.06); backdrop-filter: blur(30px); -webkit-backdrop-filter: blur(30px); border: 1px solid rgba(255,255,255,0.1); }
+    .glass-input { background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); color: #e2e8f0; }
+    .glass-input:focus { background: rgba(255,255,255,0.08); border-color: rgba(16,185,129,0.5); outline: none; box-shadow: 0 0 0 3px rgba(16,185,129,0.1); }
+    .glass-input::placeholder { color: #475569; }
+
+    .btn-primary { background: linear-gradient(135deg, #10b981 0%, #059669 100%); transition: all 0.3s ease; }
+    .btn-primary:hover { transform: translateY(-1px); box-shadow: 0 8px 25px rgba(16,185,129,0.3); }
+    .btn-primary:active { transform: translateY(0); }
+
+    .btn-secondary { background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.1); transition: all 0.3s ease; }
+    .btn-secondary:hover { background: rgba(255,255,255,0.1); border-color: rgba(255,255,255,0.2); }
+
+    .btn-danger { background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%); }
+    .btn-warning { background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%); }
+    .btn-purple { background: linear-gradient(135deg, #8b5cf6 0%, #7c3aed 100%); }
+
+    .gradient-text { background: linear-gradient(135deg, #10b981, #06b6d4); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+    .gradient-text-purple { background: linear-gradient(135deg, #8b5cf6, #06b6d4); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+
+    .status-dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+    .status-online { background: #10b981; box-shadow: 0 0 8px rgba(16,185,129,0.6); }
+    .status-offline { background: #ef4444; box-shadow: 0 0 8px rgba(239,68,68,0.6); }
+
+    .badge { padding: 2px 10px; border-radius: 999px; font-size: 11px; font-weight: 600; letter-spacing: 0.5px; text-transform: uppercase; }
+    .badge-hot { background: rgba(239,68,68,0.15); color: #ef4444; }
+    .badge-warm { background: rgba(245,158,11,0.15); color: #f59e0b; }
+    .badge-cold { background: rgba(107,114,128,0.15); color: #9ca3af; }
+    .badge-ollama { background: rgba(16,185,129,0.15); color: #10b981; }
+    .badge-fallback { background: rgba(139,92,246,0.15); color: #a78bfa; }
+
+    .tab-btn { transition: all 0.3s ease; position: relative; }
+    .tab-btn.active { color: #10b981; }
+    .tab-btn.active::after { content: ''; position: absolute; bottom: -1px; left: 0; right: 0; height: 2px; background: linear-gradient(90deg, #10b981, #06b6d4); border-radius: 1px; }
+
+    .notification-panel { transition: transform 0.3s ease, opacity 0.3s ease; }
+    .notification-panel.hidden { transform: translateX(100%); opacity: 0; pointer-events: none; }
+
+    .json-console { font-family: 'JetBrains Mono', 'Fira Code', 'Cascadia Code', monospace; font-size: 12px; line-height: 1.6; }
+    .json-key { color: #7dd3fc; }
+    .json-string { color: #86efac; }
+    .json-number { color: #fbbf24; }
+    .json-boolean { color: #c084fc; }
+    .json-null { color: #6b7280; }
+
+    .card-hover { transition: all 0.3s ease; }
+    .card-hover:hover { transform: translateY(-2px); box-shadow: 0 8px 30px rgba(0,0,0,0.3); border-color: rgba(255,255,255,0.12); }
+
+    .loading-spinner { border: 2px solid rgba(255,255,255,0.1); border-top: 2px solid #10b981; border-radius: 50%; width: 20px; height: 20px; animation: spin 0.8s linear infinite; display: inline-block; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .mesh-gradient { background: radial-gradient(ellipse at 20% 50%, rgba(16,185,129,0.08) 0%, transparent 50%),
+                     radial-gradient(ellipse at 80% 20%, rgba(139,92,246,0.06) 0%, transparent 50%),
+                     radial-gradient(ellipse at 40% 80%, rgba(6,182,212,0.05) 0%, transparent 50%); }
+
+    /* Light mode overrides */
+    .light body, .light { background: #f8fafc !important; color: #1e293b !important; }
+    .light .glass { background: rgba(255,255,255,0.7) !important; border-color: rgba(0,0,0,0.08) !important; }
+    .light .glass-strong { background: rgba(255,255,255,0.8) !important; border-color: rgba(0,0,0,0.1) !important; }
+    .light .glass-input { background: rgba(0,0,0,0.03) !important; border-color: rgba(0,0,0,0.12) !important; color: #1e293b !important; }
+    .light .glass-input::placeholder { color: #94a3b8 !important; }
+    .light .text-slate-400, .light .text-slate-300, .light .text-slate-200 { color: #475569 !important; }
+    .light .text-white { color: #0f172a !important; }
+  </style>
+</head>
+<body class="dark bg-[#0a0e1a] text-slate-200 min-h-screen mesh-gradient">
+
+  <!-- ═══════════════════ TOP NAV BAR ═══════════════════ -->
+  <nav class="sticky top-0 z-50 glass-strong border-b border-white/5">
+    <div class="max-w-[1600px] mx-auto px-6 py-3 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-emerald-500 to-cyan-500 flex items-center justify-center animate-glow">
+          <i data-lucide="building-2" class="w-5 h-5 text-white"></i>
+        </div>
+        <div>
+          <h1 class="text-lg font-bold tracking-tight">
+            <span class="gradient-text">Command Center</span>
+            <span class="text-slate-500 font-normal text-sm ml-2">v2.0</span>
+          </h1>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-4">
+        <!-- Ollama Status -->
+        <div id="ollamaStatusBadge" class="flex items-center gap-2 glass rounded-full px-3 py-1.5 text-xs">
+          <span class="status-dot status-offline" id="ollamaStatusDot"></span>
+          <span id="ollamaStatusText" class="text-slate-400">Checking...</span>
+        </div>
+
+        <!-- Notification Bell -->
+        <button onclick="toggleNotifications()" class="relative p-2 rounded-xl btn-secondary" title="Notifications">
+          <i data-lucide="bell" class="w-4 h-4 text-slate-400"></i>
+          <span id="notifBadge" class="absolute -top-1 -right-1 w-4 h-4 bg-red-500 rounded-full text-[10px] font-bold text-white flex items-center justify-center hidden">0</span>
+        </button>
+
+        <!-- Theme Toggle -->
+        <button onclick="toggleTheme()" class="p-2 rounded-xl btn-secondary" title="Toggle Theme">
+          <i data-lucide="moon" class="w-4 h-4 text-slate-400" id="themeIcon"></i>
+        </button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- ═══════════════════ MAIN CONTENT ═══════════════════ -->
+  <main class="max-w-[1600px] mx-auto px-6 py-6">
+
+    <!-- ─── System Health Row ─── -->
+    <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6 animate-fade-in" id="healthCards">
+      <div class="glass rounded-2xl p-5 card-hover">
+        <div class="flex items-center gap-3 mb-3">
+          <div class="w-10 h-10 rounded-xl bg-emerald-500/10 flex items-center justify-center">
+            <i data-lucide="server" class="w-5 h-5 text-emerald-400"></i>
+          </div>
+          <div>
+            <p class="text-xs text-slate-500 uppercase tracking-wider">Server</p>
+            <p class="text-sm font-semibold text-white" id="serverStatus">Starting...</p>
+          </div>
+        </div>
+        <p class="text-xs text-slate-500">Port <span id="serverPort" class="text-slate-300">3000</span></p>
+      </div>
+
+      <div class="glass rounded-2xl p-5 card-hover">
+        <div class="flex items-center gap-3 mb-3">
+          <div class="w-10 h-10 rounded-xl bg-purple-500/10 flex items-center justify-center">
+            <i data-lucide="brain" class="w-5 h-5 text-purple-400"></i>
+          </div>
+          <div>
+            <p class="text-xs text-slate-500 uppercase tracking-wider">AI Model</p>
+            <p class="text-sm font-semibold text-white" id="aiModelName">—</p>
+          </div>
+        </div>
+        <p class="text-xs text-slate-500">Provider: <span id="aiProvider" class="text-slate-300">Checking</span></p>
+      </div>
+
+      <div class="glass rounded-2xl p-5 card-hover">
+        <div class="flex items-center gap-3 mb-3">
+          <div class="w-10 h-10 rounded-xl bg-cyan-500/10 flex items-center justify-center">
+            <i data-lucide="database" class="w-5 h-5 text-cyan-400"></i>
+          </div>
+          <div>
+            <p class="text-xs text-slate-500 uppercase tracking-wider">Database</p>
+            <p class="text-sm font-semibold text-white" id="dbStatus">—</p>
+          </div>
+        </div>
+        <p class="text-xs text-slate-500" id="dbRecordCount">0 total records</p>
+      </div>
+
+      <div class="glass rounded-2xl p-5 card-hover">
+        <div class="flex items-center gap-3 mb-3">
+          <div class="w-10 h-10 rounded-xl bg-amber-500/10 flex items-center justify-center">
+            <i data-lucide="trending-up" class="w-5 h-5 text-amber-400"></i>
+          </div>
+          <div>
+            <p class="text-xs text-slate-500 uppercase tracking-wider">Pipeline</p>
+            <p class="text-sm font-semibold text-white" id="pipelineValue">$0</p>
+          </div>
+        </div>
+        <p class="text-xs text-slate-500" id="pipelineLeads">0 active leads</p>
+      </div>
+    </div>
+
+    <!-- ─── Main Grid: Simulation Hub + JSON Console ─── -->
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-6">
+
+      <!-- ═══ Simulation Hub (2 cols) ═══ -->
+      <div class="lg:col-span-2 glass rounded-2xl overflow-hidden animate-fade-in" style="animation-delay: 0.1s">
+        <!-- Tabs -->
+        <div class="flex border-b border-white/5 px-6">
+          <button class="tab-btn active px-4 py-3.5 text-sm font-medium text-slate-400" data-tab="lead" onclick="switchSimTab('lead')">
+            <i data-lucide="user-plus" class="w-4 h-4 inline mr-1.5 -mt-0.5"></i>Lead Injector
+          </button>
+          <button class="tab-btn px-4 py-3.5 text-sm font-medium text-slate-400" data-tab="listing" onclick="switchSimTab('listing')">
+            <i data-lucide="file-text" class="w-4 h-4 inline mr-1.5 -mt-0.5"></i>Listing Copy
+          </button>
+          <button class="tab-btn px-4 py-3.5 text-sm font-medium text-slate-400" data-tab="valuation" onclick="switchSimTab('valuation')">
+            <i data-lucide="calculator" class="w-4 h-4 inline mr-1.5 -mt-0.5"></i>BPO Appraiser
+          </button>
+          <button class="tab-btn px-4 py-3.5 text-sm font-medium text-slate-400" data-tab="cron" onclick="switchSimTab('cron')">
+            <i data-lucide="clock" class="w-4 h-4 inline mr-1.5 -mt-0.5"></i>Cron Triggers
+          </button>
+        </div>
+
+        <!-- Tab Content Container -->
+        <div class="p-6">
+
+          <!-- Lead Injector Tab -->
+          <div id="tab-lead" class="tab-content">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-xs text-slate-500 uppercase tracking-wider mb-1.5">Full Name</label>
+                <input type="text" id="leadName" class="glass-input w-full px-4 py-2.5 rounded-xl text-sm" placeholder="John Doe" value="John Doe">
+              </div>
+              <div>
+                <label class="block text-xs text-slate-500 uppercase tracking-wider mb-1.5">Email</label>
+                <input type="email" id="leadEmail" class="glass-input w-full px-4 py-2.5 rounded-xl text-sm" placeholder="john@example.com" value="john.doe@email.com">
+              </div>
+              <div>
+                <label class="block text-xs text-slate-500 uppercase tracking-wider mb-1.5">Phone</label>
+                <input type="text" id="leadPhone" class="glass-input w-full px-4 py-2.5 rounded-xl text-sm" placeholder="+1 (555) 123-4567" value="+1 (555) 234-5678">
+              </div>
+              <div>
+                <label class="block text-xs text-slate-500 uppercase tracking-wider mb-1.5">Property Type</label>
+                <select id="leadPropertyType" class="glass-input w-full px-4 py-2.5 rounded-xl text-sm">
+                  <option value="residential">Residential</option>
+                  <option value="luxury" selected>Luxury</option>
+                  <option value="commercial">Commercial</option>
+                  <option value="condo">Condo</option>
+                  <option value="townhouse">Townhouse</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs text-slate-500 uppercase tracking-wider mb-1.5">Budget Min ($)</label>
+                <input type="number" id="leadBudgetMin" class="glass-input w-full px-4 py-2.5 rounded-xl text-sm" placeholder="400000" value="500000">
+              </div>
+              <div>
+                <label class="block text-xs text-slate-500 uppercase tracking-wider mb-1.5">Budget Max ($)</label>
+                <input type="number" id="leadBudgetMax" class="glass-input w-full px-4 py-2.5 rounded-xl text-sm" placeholder="800000" value="700000">
+              </div>
+              <div>
+                <label class="block text-xs text-slate-500 uppercase tracking-wider mb-1.5">Location</label>
+                <input type="text" id="leadLocation" class="glass-input w-full px-4 py-2.5 rounded-xl text-sm" placeholder="Suburban Greenbelt" value="Suburban Greenbelt">
+              </div>
+              <div>
+                <label class="block text-xs text-slate-500 uppercase tracking-wider mb-1.5">Notes</label>
+                <input type="text" id="leadNotes" class="glass-input w-full px-4 py-2.5 rounded-xl text-sm" placeholder="Looking for move-in ready..." value="First-time buyer, pre-approved">
+              </div>
+            </div>
+            <div class="mt-5 flex gap-3">
+              <button onclick="submitLead()" id="btnSubmitLead" class="btn-primary px-6 py-2.5 rounded-xl text-sm font-semibold text-white flex items-center gap-2">
+                <i data-lucide="zap" class="w-4 h-4"></i> Run Lead Simulation
+              </button>
+              <button onclick="randomizeLead()" class="btn-secondary px-4 py-2.5 rounded-xl text-sm font-medium text-slate-300 flex items-center gap-2">
+                <i data-lucide="shuffle" class="w-4 h-4"></i> Randomize
+              </button>
+            </div>
+          </div>
+
+          <!-- Listing Copy Tab -->
+          <div id="tab-listing" class="tab-content hidden">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-xs text-slate-500 uppercase tracking-wider mb-1.5">Address</label>
+                <input type="text" id="listAddress" class="glass-input w-full px-4 py-2.5 rounded-xl text-sm" placeholder="123 Oak Avenue" value="742 Evergreen Terrace, Springfield">
+              </div>
+              <div>
+                <label class="block text-xs text-slate-500 uppercase tracking-wider mb-1.5">Price ($)</label>
+                <input type="number" id="listPrice" class="glass-input w-full px-4 py-2.5 rounded-xl text-sm" placeholder="750000" value="895000">
+              </div>
+              <div>
+                <label class="block text-xs text-slate-500 uppercase tracking-wider mb-1.5">Bedrooms</label>
+                <input type="number" id="listBeds" class="glass-input w-full px-4 py-2.5 rounded-xl text-sm" value="4">
+              </div>
+              <div>
+                <label class="block text-xs text-slate-500 uppercase tracking-wider mb-1.5">Bathrooms</label>
+                <input type="number" id="listBaths" class="glass-input w-full px-4 py-2.5 rounded-xl text-sm" value="3">
+              </div>
+              <div>
+                <label class="block text-xs text-slate-500 uppercase tracking-wider mb-1.5">Square Feet</label>
+                <input type="number" id="listSqft" class="glass-input w-full px-4 py-2.5 rounded-xl text-sm" value="3200">
+              </div>
+              <div>
+                <label class="block text-xs text-slate-500 uppercase tracking-wider mb-1.5">Special Features (comma-sep)</label>
+                <input type="text" id="listFeatures" class="glass-input w-full px-4 py-2.5 rounded-xl text-sm" value="Chef's kitchen, Pool, Smart home, Wine cellar">
+              </div>
+            </div>
+            <div class="mt-5">
+              <button onclick="generateListing()" id="btnGenListing" class="btn-primary px-6 py-2.5 rounded-xl text-sm font-semibold text-white flex items-center gap-2">
+                <i data-lucide="sparkles" class="w-4 h-4"></i> Generate Listing Copy
+              </button>
+            </div>
+          </div>
+
+          <!-- BPO Appraiser Tab -->
+          <div id="tab-valuation" class="tab-content hidden">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-xs text-slate-500 uppercase tracking-wider mb-1.5">Address</label>
+                <input type="text" id="valAddress" class="glass-input w-full px-4 py-2.5 rounded-xl text-sm" value="1200 Maple Drive, Oakwood">
+              </div>
+              <div>
+                <label class="block text-xs text-slate-500 uppercase tracking-wider mb-1.5">Square Feet</label>
+                <input type="number" id="valSqft" class="glass-input w-full px-4 py-2.5 rounded-xl text-sm" value="2800">
+              </div>
+              <div>
+                <label class="block text-xs text-slate-500 uppercase tracking-wider mb-1.5">Bedrooms</label>
+                <input type="number" id="valBeds" class="glass-input w-full px-4 py-2.5 rounded-xl text-sm" value="4">
+              </div>
+              <div>
+                <label class="block text-xs text-slate-500 uppercase tracking-wider mb-1.5">Bathrooms</label>
+                <input type="number" id="valBaths" class="glass-input w-full px-4 py-2.5 rounded-xl text-sm" value="2.5">
+              </div>
+              <div>
+                <label class="block text-xs text-slate-500 uppercase tracking-wider mb-1.5">Year Built</label>
+                <input type="number" id="valYear" class="glass-input w-full px-4 py-2.5 rounded-xl text-sm" value="2012">
+              </div>
+              <div>
+                <label class="block text-xs text-slate-500 uppercase tracking-wider mb-1.5">Condition</label>
+                <select id="valCondition" class="glass-input w-full px-4 py-2.5 rounded-xl text-sm">
+                  <option value="excellent">Excellent</option>
+                  <option value="good" selected>Good</option>
+                  <option value="fair">Fair</option>
+                  <option value="poor">Poor</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs text-slate-500 uppercase tracking-wider mb-1.5">Location</label>
+                <input type="text" id="valLocation" class="glass-input w-full px-4 py-2.5 rounded-xl text-sm" value="Oakwood Heights">
+              </div>
+              <div>
+                <label class="block text-xs text-slate-500 uppercase tracking-wider mb-1.5">Lot Size</label>
+                <input type="text" id="valLot" class="glass-input w-full px-4 py-2.5 rounded-xl text-sm" value="0.35 acres">
+              </div>
+            </div>
+            <div class="mt-5">
+              <button onclick="requestValuation()" id="btnValuation" class="btn-primary px-6 py-2.5 rounded-xl text-sm font-semibold text-white flex items-center gap-2">
+                <i data-lucide="bar-chart-3" class="w-4 h-4"></i> Request BPO Appraisal
+              </button>
+            </div>
+          </div>
+
+          <!-- Cron Triggers Tab -->
+          <div id="tab-cron" class="tab-content hidden">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <div class="glass rounded-xl p-5 card-hover text-center">
+                <div class="w-12 h-12 rounded-2xl bg-cyan-500/10 flex items-center justify-center mx-auto mb-3">
+                  <i data-lucide="bar-chart-2" class="w-6 h-6 text-cyan-400"></i>
+                </div>
+                <h3 class="text-sm font-semibold text-white mb-1">Weekly Report</h3>
+                <p class="text-xs text-slate-500 mb-4">Aggregate lead metrics & generate executive intelligence brief</p>
+                <button onclick="triggerCron('weekly-report')" class="btn-primary w-full px-4 py-2 rounded-xl text-xs font-semibold text-white">Generate Report</button>
+              </div>
+
+              <div class="glass rounded-xl p-5 card-hover text-center">
+                <div class="w-12 h-12 rounded-2xl bg-amber-500/10 flex items-center justify-center mx-auto mb-3">
+                  <i data-lucide="mail" class="w-6 h-6 text-amber-400"></i>
+                </div>
+                <h3 class="text-sm font-semibold text-white mb-1">Daily Nurture</h3>
+                <p class="text-xs text-slate-500 mb-4">Scan for stale warm leads & generate drip outreach letters</p>
+                <button onclick="triggerCron('daily-nurture')" class="btn-warning w-full px-4 py-2 rounded-xl text-xs font-semibold text-white">Run Nurture Scan</button>
+              </div>
+
+              <div class="glass rounded-xl p-5 card-hover text-center">
+                <div class="w-12 h-12 rounded-2xl bg-purple-500/10 flex items-center justify-center mx-auto mb-3">
+                  <i data-lucide="globe" class="w-6 h-6 text-purple-400"></i>
+                </div>
+                <h3 class="text-sm font-semibold text-white mb-1">Market Intel</h3>
+                <p class="text-xs text-slate-500 mb-4">Generate Q3 2026 bi-weekly macro trend briefing</p>
+                <button onclick="triggerCron('market-intel')" class="btn-purple w-full px-4 py-2 rounded-xl text-xs font-semibold text-white">Generate Brief</button>
+              </div>
+            </div>
+
+            <!-- Template Viewer -->
+            <div class="mt-6">
+              <h3 class="text-sm font-semibold text-white mb-3 flex items-center gap-2">
+                <i data-lucide="layout-template" class="w-4 h-4 text-slate-400"></i> Generated Templates
+              </h3>
+              <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+                <button onclick="viewTemplate('welcome_email.html')" class="glass rounded-xl p-3 text-left card-hover">
+                  <p class="text-xs font-medium text-white">Welcome Email</p>
+                  <p class="text-[10px] text-slate-500 mt-1">welcome_email.html</p>
+                </button>
+                <button onclick="viewTemplate('weekly_report.html')" class="glass rounded-xl p-3 text-left card-hover">
+                  <p class="text-xs font-medium text-white">Weekly Report</p>
+                  <p class="text-[10px] text-slate-500 mt-1">weekly_report.html</p>
+                </button>
+                <button onclick="viewTemplate('market_intel_brief.html')" class="glass rounded-xl p-3 text-left card-hover">
+                  <p class="text-xs font-medium text-white">Market Intel Brief</p>
+                  <p class="text-[10px] text-slate-500 mt-1">market_intel_brief.html</p>
+                </button>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- ═══ JSON Console (1 col) ═══ -->
+      <div class="glass rounded-2xl overflow-hidden animate-fade-in flex flex-col" style="animation-delay: 0.2s; max-height: 600px;">
+        <div class="px-5 py-3 border-b border-white/5 flex items-center justify-between flex-shrink-0">
+          <div class="flex items-center gap-2">
+            <i data-lucide="terminal" class="w-4 h-4 text-emerald-400"></i>
+            <h2 class="text-sm font-semibold text-white">Live Console</h2>
+          </div>
+          <button onclick="clearConsole()" class="text-xs text-slate-500 hover:text-slate-300 transition-colors">Clear</button>
+        </div>
+        <div id="jsonConsole" class="json-console p-4 overflow-y-auto flex-1 min-h-0">
+          <p class="text-slate-500 text-xs">System ready. Awaiting simulation input...</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- ─── Pipeline & Analytics Row ─── -->
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-6">
+
+      <!-- ═══ Pipeline Control Center (2 cols) ═══ -->
+      <div class="lg:col-span-2 glass rounded-2xl overflow-hidden animate-fade-in" style="animation-delay: 0.3s">
+        <div class="px-6 py-4 border-b border-white/5 flex items-center justify-between">
+          <div class="flex items-center gap-2">
+            <i data-lucide="kanban" class="w-4 h-4 text-cyan-400"></i>
+            <h2 class="text-sm font-semibold text-white">Pipeline Control Center</h2>
+          </div>
+          <div class="flex items-center gap-2">
+            <span id="pipelineCountBadge" class="badge bg-emerald-500/10 text-emerald-400">0 leads</span>
+            <button onclick="loadPipeline()" class="btn-secondary px-3 py-1.5 rounded-lg text-xs text-slate-300 flex items-center gap-1">
+              <i data-lucide="refresh-cw" class="w-3 h-3"></i> Refresh
+            </button>
+          </div>
+        </div>
+        <div id="pipelineContainer" class="p-4 overflow-y-auto" style="max-height: 500px;">
+          <div class="text-center py-12 text-slate-500">
+            <i data-lucide="inbox" class="w-12 h-12 mx-auto mb-3 opacity-30"></i>
+            <p class="text-sm">No leads in pipeline yet.</p>
+            <p class="text-xs mt-1">Use the Lead Injector to add your first lead.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- ═══ Analytics Charts (1 col) ═══ -->
+      <div class="glass rounded-2xl overflow-hidden animate-fade-in" style="animation-delay: 0.4s">
+        <div class="px-6 py-4 border-b border-white/5 flex items-center gap-2">
+          <i data-lucide="pie-chart" class="w-4 h-4 text-amber-400"></i>
+          <h2 class="text-sm font-semibold text-white">Analytics</h2>
+        </div>
+        <div class="p-4 space-y-6">
+          <div>
+            <p class="text-xs text-slate-500 uppercase tracking-wider mb-2">Grade Distribution</p>
+            <canvas id="chartGrade" height="180"></canvas>
+          </div>
+          <div>
+            <p class="text-xs text-slate-500 uppercase tracking-wider mb-2">Score Distribution</p>
+            <canvas id="chartScore" height="140"></canvas>
+          </div>
+          <div>
+            <p class="text-xs text-slate-500 uppercase tracking-wider mb-2">Budget Spectrum</p>
+            <canvas id="chartBudget" height="140"></canvas>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- ═══════════════════ NOTIFICATION PANEL ═══════════════════ -->
+  <div id="notifPanel" class="notification-panel hidden fixed top-0 right-0 h-full w-96 glass-strong border-l border-white/5 z-50 flex flex-col">
+    <div class="px-5 py-4 border-b border-white/5 flex items-center justify-between flex-shrink-0">
+      <div class="flex items-center gap-2">
+        <i data-lucide="bell-ring" class="w-4 h-4 text-amber-400"></i>
+        <h2 class="text-sm font-semibold text-white">Notifications</h2>
+      </div>
+      <button onclick="toggleNotifications()" class="text-slate-500 hover:text-slate-300">
+        <i data-lucide="x" class="w-4 h-4"></i>
+      </button>
+    </div>
+    <div id="notifList" class="flex-1 overflow-y-auto p-4 space-y-3">
+      <div class="text-center py-8 text-slate-500">
+        <i data-lucide="bell-off" class="w-8 h-8 mx-auto mb-2 opacity-30"></i>
+        <p class="text-xs">No notifications yet</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════ TEMPLATE VIEWER MODAL ═══════════════════ -->
+  <div id="templateModal" class="fixed inset-0 z-50 hidden items-center justify-center p-8" style="background: rgba(0,0,0,0.7); backdrop-filter: blur(8px);">
+    <div class="w-full max-w-4xl h-[80vh] glass-strong rounded-2xl overflow-hidden flex flex-col">
+      <div class="px-6 py-4 border-b border-white/5 flex items-center justify-between flex-shrink-0">
+        <h3 class="text-sm font-semibold text-white" id="templateModalTitle">Template Preview</h3>
+        <button onclick="closeTemplateModal()" class="text-slate-500 hover:text-slate-300">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <iframe id="templateIframe" class="flex-1 bg-white" sandbox="allow-same-origin"></iframe>
+    </div>
+  </div>
+
+  <!-- ═══════════════════ FRONTEND LOGIC ═══════════════════ -->
+  <script src="app.js"></script>
+</body>
+</html>

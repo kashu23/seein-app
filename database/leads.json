@@ -1,0 +1,35 @@
+[
+  {
+    "id": "e5a1e26d-5112-426f-9618-9e101007ee82",
+    "created_at": "2026-06-25T18:27:44.777Z",
+    "name": "John Doe",
+    "email": "john.doe@email.com",
+    "phone": "+1 (555) 234-5678",
+    "property_type": "luxury",
+    "budget_min": 500000,
+    "budget_max": 700000,
+    "location": "Suburban Greenbelt",
+    "notes": "First-time buyer, pre-approved",
+    "ai_analysis": {
+      "lead_score": 64,
+      "lead_grade": "B",
+      "priority": "warm",
+      "estimated_commission": 18000,
+      "qualification_notes": "John Doe is evaluating luxury properties in Suburban Greenbelt with a budget midpoint of $6,00,000. The lead demonstrates strong purchasing intent based on provided parameters. Recommended scheduled follow-up within the week.",
+      "buying_signals": [
+        "Defined budget range provided",
+        "Active interest in luxury segment",
+        "Specific location preference: Suburban Greenbelt"
+      ],
+      "risk_factors": [
+        "None identified",
+        "Direct phone line available",
+        "Budget within competitive range"
+      ],
+      "personalized_message": "Hi John Doe! I noticed you're exploring luxury opportunities in Suburban Greenbelt. I've been working with buyers in that exact market segment and have some off-market listings that might be a perfect fit for your $5,00,000–$7,00,000 range. Would you be open to a quick 10-minute call this week?"
+    },
+    "ai_provider": "fallback",
+    "status": "new",
+    "last_contacted": null
+  }
+]

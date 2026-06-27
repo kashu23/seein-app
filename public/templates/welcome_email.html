@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Welcome to Elite Realty — John Doe</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; background: #0f172a; color: #e2e8f0; }
+    .container { max-width: 640px; margin: 0 auto; background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%); }
+    .header { background: linear-gradient(135deg, #10b981 0%, #059669 100%); padding: 40px 32px; text-align: center; }
+    .header h1 { color: white; font-size: 28px; font-weight: 700; letter-spacing: -0.5px; }
+    .header p { color: rgba(255,255,255,0.85); font-size: 14px; margin-top: 8px; }
+    .priority-badge { display: inline-block; background: #f59e0b; color: white; padding: 4px 16px; border-radius: 999px; font-size: 11px; font-weight: 700; letter-spacing: 1px; margin-top: 12px; }
+    .body-content { padding: 32px; }
+    .greeting { font-size: 20px; font-weight: 600; color: #f1f5f9; margin-bottom: 16px; }
+    .message { font-size: 15px; line-height: 1.7; color: #94a3b8; margin-bottom: 24px; }
+    .stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 24px; }
+    .stat-card { background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.08); border-radius: 12px; padding: 16px; text-align: center; }
+    .stat-value { font-size: 22px; font-weight: 700; color: #10b981; }
+    .stat-label { font-size: 11px; color: #64748b; text-transform: uppercase; letter-spacing: 1px; margin-top: 4px; }
+    .cta-button { display: block; background: linear-gradient(135deg, #10b981 0%, #059669 100%); color: white; text-align: center; padding: 16px 32px; border-radius: 12px; font-size: 16px; font-weight: 600; text-decoration: none; margin: 24px 0; transition: transform 0.2s; }
+    .cta-button:hover { transform: scale(1.02); }
+    .signals-section { background: rgba(16,185,129,0.08); border: 1px solid rgba(16,185,129,0.2); border-radius: 12px; padding: 20px; margin-bottom: 24px; }
+    .signals-title { font-size: 13px; font-weight: 600; color: #10b981; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 12px; }
+    .signal-item { font-size: 14px; color: #94a3b8; padding: 4px 0; }
+    .signal-item::before { content: "✦ "; color: #10b981; }
+    .footer { background: rgba(0,0,0,0.3); padding: 24px 32px; text-align: center; border-top: 1px solid rgba(255,255,255,0.05); }
+    .footer p { font-size: 12px; color: #475569; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <h1>🏠 Elite Realty Group</h1>
+      <p>Your Premium Real Estate Intelligence Partner</p>
+      <span class="priority-badge">WARM PRIORITY LEAD</span>
+    </div>
+    <div class="body-content">
+      <p class="greeting">Welcome, John Doe!</p>
+      <p class="message">Hi John Doe! I noticed you're exploring luxury opportunities in Suburban Greenbelt. I've been working with buyers in that exact market segment and have some off-market listings that might be a perfect fit for your $5,00,000–$7,00,000 range. Would you be open to a quick 10-minute call this week?</p>
+
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-value">64</div>
+          <div class="stat-label">Match Score</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-value">$18,000</div>
+          <div class="stat-label">Est. Commission</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-value">luxury</div>
+          <div class="stat-label">Property Type</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-value">Suburban Greenbelt</div>
+          <div class="stat-label">Target Area</div>
+        </div>
+      </div>
+
+      <div class="signals-section">
+        <p class="signals-title">Buying Signals Detected</p>
+        <p class="signal-item">Defined budget range provided</p>
+        <p class="signal-item">Active interest in luxury segment</p>
+        <p class="signal-item">Specific location preference: Suburban Greenbelt</p>
+      </div>
+
+      <a href="#" class="cta-button">Schedule Your Private Consultation →</a>
+
+      <p class="message">Our AI-powered matching engine has analyzed your preferences and is actively scanning Suburban Greenbelt for properties that align with your criteria. Expect a curated selection within 24 hours.</p>
+    </div>
+    <div class="footer">
+      <p>Elite Realty Group — AI Command Center v2.0</p>
+      <p style="margin-top:8px;">Generated Thursday, June 25, 2026</p>
+    </div>
+  </div>
+</body>
+</html>

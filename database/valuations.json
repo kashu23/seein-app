@@ -1,0 +1,26 @@
+[
+  {
+    "id": "b6c9fce4-362a-4609-8948-4ac610819bca",
+    "created_at": "2026-06-25T18:28:03.802Z",
+    "property": {
+      "address": "1200 Maple Drive, Oakwood",
+      "sqft": 2800,
+      "bedrooms": 4,
+      "bathrooms": 2.5,
+      "year_built": 2012,
+      "condition": "good",
+      "location": "Oakwood Heights",
+      "lot_size": "0.35 acres"
+    },
+    "valuation": {
+      "estimated_value": 509600,
+      "value_range_low": 468832,
+      "value_range_high": 550368,
+      "price_per_sqft": 182,
+      "market_trend": "stable",
+      "confidence_score": 78,
+      "executive_summary": "Based on comparative market analysis, the subject property at 1200 Maple Drive, Oakwood is valued at approximately $5,09,600 ($182/sqft). The 2,800 sq ft, 4-bed/2.5-bath residence built in 2012 falls within a value range of $4,68,832 to $5,50,368. Current market conditions in the area indicate stable pricing with moderate buyer demand, suggesting favorable conditions for both listing and acquisition strategies."
+    },
+    "ai_provider": "fallback"
+  }
+]
